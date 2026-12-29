@@ -1,0 +1,6 @@
+{
+  "name": "İlan Ustası",
+  "description": "Ürün fotoğrafından yapay zeka ile ikinci el ilan başlığı, samimi açıklama, durum analizi ve Türkiye piyasasına göre TL fiyat tahmini oluşturan uygulama.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

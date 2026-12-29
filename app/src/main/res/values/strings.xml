@@ -1,0 +1,42 @@
+<resources>
+    <string name="app_name">İlan Ustası</string>
+    <string name="brand_subtitle">Fotoğrafı çek veya yükle, Sahibinden\'e hazır ilanın anında cebinde!</string>
+    <string name="badge_sample_mode">Örnek Gösterim</string>
+    <string name="badge_ai_ready">Gemini AI Hazır</string>
+    <string name="badge_ai_done">AI Analizi Tamam</string>
+
+    <string name="sample_banner_title">Nasıl Çalışır? Örnek Ürün</string>
+    <string name="sample_banner_desc">Aşağıdaki ilan, bu örnek fotoğraf için yapay zekanın ürettiği çıktıyı gösterir. Kendi ürününü analiz etmek için alttaki butonları kullan!</string>
+    <string name="sample_chip_label">ÖRNEK ÜRÜN</string>
+    <string name="user_photo_chip_label">SENİN ÜRÜNÜN</string>
+
+    <string name="btn_camera">Kamerayla Çek</string>
+    <string name="btn_gallery">Fotoğraf Yükle</string>
+    <string name="btn_retry">Tekrar Dene</string>
+    <string name="btn_back_to_sample">Örnek Ürüne Dön</string>
+    <string name="btn_copy">Kopyala</string>
+    <string name="btn_copied">Kopyalandı</string>
+    <string name="btn_copy_all">Tüm İlanı Tek Seferde Kopyala</string>
+
+    <string name="loading_title">Gemini Fotoğrafı İnceliyor…</string>
+    <string name="loading_subtitle">Dikkat çekici başlık, samimi açıklama, durum analizi ve Türkiye piyasasına göre TL fiyat aralığı hazırlanıyor.</string>
+
+    <string name="section_title_label">1. Dikkat Çekici İlan Başlığı</string>
+    <string name="section_desc_label">2. Sahibinden Tarzı Samimi Açıklama</string>
+    <string name="section_condition_label">3. Ürün Durumu Tahmini</string>
+    <string name="section_price_label">4. Tahmini İkinci El Fiyat Aralığı (TL)</string>
+
+    <string name="detected_product_prefix">Algılanan Ürün:</string>
+    <string name="snackbar_copied">Panoya kopyalandı!</string>
+    <string name="snackbar_copied_all">Tüm ilan bilgileri panoya kopyalandı!</string>
+    <string name="error_no_camera">Cihazda kamera uygulaması bulunamadı. Lütfen Fotoğraf Yükle seçeneğini kullanın.</string>
+    <string name="error_photo_read">Seçilen fotoğraf okunamadı. Lütfen başka bir fotoğraf deneyin.</string>
+    <string name="error_generic">İlan oluşturulurken bir sorun oluştu. Lütfen tekrar deneyin.</string>
+    <string name="error_timeout">Yapay zeka yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.</string>
+
+    <string name="cd_product_photo">Seçilen ürün fotoğrafı</string>
+    <string name="cd_sample_photo">Örnek kablosuz kulaklık ürün fotoğrafı</string>
+    <string name="cd_copy_icon">Panoya kopyala</string>
+    <string name="cd_camera_icon">Kamera ile fotoğraf çek</string>
+    <string name="cd_gallery_icon">Galeriden fotoğraf yükle</string>
+</resources>
