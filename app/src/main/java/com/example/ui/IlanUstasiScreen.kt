@@ -90,6 +90,7 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.compose.AsyncImage
 import com.example.R
+import com.example.ai.getAppCheckDebugToken
 import com.example.model.ListingResult
 import com.example.model.ListingUiState
 import com.example.model.ProductCondition
@@ -255,6 +256,13 @@ fun IlanUstasiScreen(
                                 canRetry = state.imageUri != null,
                                 onRetry = { viewModel.retryLastPhoto(context) },
                                 onBackToSample = { viewModel.resetToSample() },
+                                onCopyDebugToken = { token ->
+                                    copyToClipboard(
+                                        CopyTarget.ALL,
+                                        token,
+                                        context.getString(R.string.snackbar_debug_token_copied)
+                                    )
+                                },
                             )
                         }
 
@@ -665,7 +673,14 @@ private fun ErrorAnalysisCard(
     canRetry: Boolean,
     onRetry: () -> Unit,
     onBackToSample: () -> Unit,
+    onCopyDebugToken: (String) -> Unit,
 ) {
+    val context = LocalContext.current
+    val isAppCheckError = "app check" in message.lowercase()
+    val debugToken = remember(message) {
+        if (isAppCheckError) getAppCheckDebugToken(context) else null
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -693,6 +708,50 @@ private fun ErrorAnalysisCard(
                     style = MaterialTheme.typography.titleSmall,
                     color = MaterialTheme.colorScheme.onErrorContainer,
                 )
+            }
+
+            if (debugToken != null) {
+                Surface(
+                    color = Color.White,
+                    shape = RoundedCornerShape(14.dp),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.error.copy(alpha = 0.25f)),
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        Text(
+                            text = stringResource(R.string.error_app_check_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = debugToken,
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                        )
+                        OutlinedButton(
+                            onClick = { onCopyDebugToken(debugToken) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("copy_debug_token_button"),
+                            shape = RoundedCornerShape(12.dp),
+                            border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.primary),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ContentCopy,
+                                contentDescription = stringResource(R.string.cd_copy_icon),
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Spacer(modifier = Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.btn_copy_debug_token),
+                                style = MaterialTheme.typography.labelLarge,
+                            )
+                        }
+                    }
+                }
             }
 
             Row(

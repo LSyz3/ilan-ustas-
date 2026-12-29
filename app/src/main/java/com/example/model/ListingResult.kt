@@ -11,7 +11,7 @@ enum class ProductCondition(val label: String) {
 
     companion object {
         fun fromRaw(raw: String): ProductCondition {
-            val normalized = raw.trim().lowercase(Locale("tr", "TR"))
+            val normalized = raw.trim().lowercase(Locale.forLanguageTag("tr-TR"))
             return when {
                 "sıfır" in normalized || "sifir" in normalized -> SIFIR_GIBI
                 "yıpranmış" in normalized || "yipranmis" in normalized -> YIPRANMIS
@@ -33,7 +33,7 @@ data class ListingResult(
 ) {
     val formattedPriceRange: String
         get() {
-            val formatter = NumberFormat.getIntegerInstance(Locale("tr", "TR"))
+            val formatter = NumberFormat.getIntegerInstance(Locale.forLanguageTag("tr-TR"))
             val low = minOf(priceMinTl, priceMaxTl)
             val high = maxOf(priceMinTl, priceMaxTl)
             return "${formatter.format(low)} TL - ${formatter.format(high)} TL"

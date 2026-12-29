@@ -1,4 +1,4 @@
-name: Build Debug APK
+name: Build APK
 
 on:
   push:
@@ -8,8 +8,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  build-debug-apk:
-    name: Build Debug APK
+  build-apk:
+    name: Build Debug & Release APK
     runs-on: ubuntu-latest
 
     steps:
@@ -50,13 +50,13 @@ jobs:
             fi
           fi
 
-      - name: Prepare debug keystore
+      - name: Prepare keystores
         run: |
           if [ ! -f debug.keystore ]; then
             if [ -f debug.keystore.base64 ]; then
               base64 -d debug.keystore.base64 > debug.keystore
             else
-              keytool -genkeypair -v \
+              keytool -genkeypair -noprompt \
                 -keystore debug.keystore \
                 -storepass android \
                 -alias androiddebugkey \
@@ -67,14 +67,29 @@ jobs:
                 -dname "CN=Android Debug,O=Android,C=US"
             fi
           fi
+          if [ ! -f my-upload-key.jks ]; then
+            keytool -genkeypair -noprompt \
+              -keystore my-upload-key.jks \
+              -storepass android \
+              -alias upload \
+              -keypass android \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=IlanUstasi,O=App,C=TR"
+          fi
 
-      - name: Build Debug APK
+      - name: Build Debug & Release APK
+        env:
+          KEYSTORE_PATH: ${{ github.workspace }}/my-upload-key.jks
+          STORE_PASSWORD: android
+          KEY_PASSWORD: android
         run: |
           if [ -f ./gradlew ]; then
             chmod +x ./gradlew
-            ./gradlew :app:assembleDebug --no-daemon
+            ./gradlew :app:assembleDebug :app:assembleRelease --no-daemon
           else
-            gradle :app:assembleDebug --no-daemon
+            gradle :app:assembleDebug :app:assembleRelease --no-daemon
           fi
 
       - name: Upload Debug APK artifact
@@ -82,4 +97,11 @@ jobs:
         with:
           name: ilan-ustasi-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Upload Release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ilan-ustasi-release-apk
+          path: app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
