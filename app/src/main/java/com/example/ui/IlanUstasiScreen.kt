@@ -314,36 +314,41 @@ private fun BrandHeader(uiState: ListingUiState) {
                             contentDescription = null,
                             tint = Color.White,
                             modifier = Modifier
-                                .padding(10.dp)
-                                .size(24.dp),
+                                .padding(9.dp)
+                                .size(22.dp),
                         )
                     }
                     Text(
                         text = stringResource(R.string.app_name),
-                        style = MaterialTheme.typography.displaySmall,
+                        style = MaterialTheme.typography.headlineSmall,
                         color = Color.White,
+                        maxLines = 1,
                     )
                 }
+
+                Spacer(modifier = Modifier.width(8.dp))
 
                 Surface(
                     color = Color.White,
                     shape = CircleShape,
                 ) {
                     Row(
-                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Icon(
                             imageVector = Icons.Rounded.AutoAwesome,
                             contentDescription = null,
                             tint = OrangePrimary,
-                            modifier = Modifier.size(16.dp),
+                            modifier = Modifier.size(15.dp),
                         )
                         Text(
                             text = badgeText,
                             style = MaterialTheme.typography.labelMedium,
                             color = OrangeDeep,
+                            maxLines = 1,
+                            softWrap = false,
                         )
                     }
                 }
@@ -406,50 +411,55 @@ private fun PhotoShowcaseCard(
                 )
             }
 
-            Surface(
+            Row(
                 modifier = Modifier
                     .align(Alignment.TopStart)
+                    .fillMaxWidth()
                     .padding(12.dp),
-                color = if (isSample) OrangePrimary else Color(0xFF1F1A17).copy(alpha = 0.85f),
-                shape = CircleShape,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = if (isSample) {
-                        stringResource(R.string.sample_chip_label)
-                    } else {
-                        stringResource(R.string.user_photo_chip_label)
-                    },
-                    style = MaterialTheme.typography.labelMedium,
-                    color = Color.White,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                )
-            }
-
-            if (!isSample) {
                 Surface(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp),
-                    color = Color.White.copy(alpha = 0.94f),
+                    color = if (isSample) OrangePrimary else Color(0xFF1F1A17).copy(alpha = 0.85f),
                     shape = CircleShape,
                 ) {
-                    TextButton(
-                        onClick = onResetToSample,
-                        modifier = Modifier.testTag("back_to_sample_button"),
-                        contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                    Text(
+                        text = if (isSample) {
+                            stringResource(R.string.sample_chip_label)
+                        } else {
+                            stringResource(R.string.user_photo_chip_label)
+                        },
+                        style = MaterialTheme.typography.labelMedium,
+                        color = Color.White,
+                        maxLines = 1,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    )
+                }
+
+                if (!isSample) {
+                    Surface(
+                        color = Color.White.copy(alpha = 0.96f),
+                        shape = CircleShape,
                     ) {
-                        Icon(
-                            imageVector = Icons.Rounded.Refresh,
-                            contentDescription = null,
-                            tint = OrangePrimary,
-                            modifier = Modifier.size(18.dp),
-                        )
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text(
-                            text = stringResource(R.string.btn_back_to_sample),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = OrangeDeep,
-                        )
+                        TextButton(
+                            onClick = onResetToSample,
+                            modifier = Modifier.testTag("back_to_sample_button"),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                tint = OrangePrimary,
+                                modifier = Modifier.size(16.dp),
+                            )
+                            Spacer(modifier = Modifier.width(5.dp))
+                            Text(
+                                text = stringResource(R.string.btn_back_to_sample),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = OrangeDeep,
+                                maxLines = 1,
+                            )
+                        }
                     }
                 }
             }
@@ -508,28 +518,32 @@ private fun CameraPrimaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .heightIn(min = 62.dp)
+            .heightIn(min = 80.dp)
             .testTag("camera_button"),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = MaterialTheme.colorScheme.primary,
             contentColor = Color.White,
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 3.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
     ) {
-        Icon(
-            imageVector = Icons.Rounded.CameraAlt,
-            contentDescription = stringResource(R.string.cd_camera_icon),
-            modifier = Modifier.size(24.dp),
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = stringResource(R.string.btn_camera),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.CameraAlt,
+                contentDescription = stringResource(R.string.cd_camera_icon),
+                modifier = Modifier.size(26.dp),
+            )
+            Text(
+                text = stringResource(R.string.btn_camera),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 
@@ -543,28 +557,32 @@ private fun GallerySecondaryButton(
         onClick = onClick,
         enabled = enabled,
         modifier = modifier
-            .heightIn(min = 62.dp)
+            .heightIn(min = 80.dp)
             .testTag("upload_button"),
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         border = BorderStroke(2.dp, MaterialTheme.colorScheme.primary),
         colors = ButtonDefaults.outlinedButtonColors(
             containerColor = MaterialTheme.colorScheme.surface,
             contentColor = MaterialTheme.colorScheme.primary,
         ),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 14.dp),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 14.dp),
     ) {
-        Icon(
-            imageVector = Icons.Rounded.PhotoLibrary,
-            contentDescription = stringResource(R.string.cd_gallery_icon),
-            modifier = Modifier.size(24.dp),
-        )
-        Spacer(modifier = Modifier.width(10.dp))
-        Text(
-            text = stringResource(R.string.btn_gallery),
-            style = MaterialTheme.typography.labelLarge,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.PhotoLibrary,
+                contentDescription = stringResource(R.string.cd_gallery_icon),
+                modifier = Modifier.size(26.dp),
+            )
+            Text(
+                text = stringResource(R.string.btn_gallery),
+                style = MaterialTheme.typography.labelLarge,
+                maxLines = 1,
+                softWrap = false,
+            )
+        }
     }
 }
 

@@ -13,7 +13,7 @@
     <string name="btn_camera">Kamerayla Çek</string>
     <string name="btn_gallery">Fotoğraf Yükle</string>
     <string name="btn_retry">Tekrar Dene</string>
-    <string name="btn_back_to_sample">Örnek Ürüne Dön</string>
+    <string name="btn_back_to_sample">Örneğe Dön</string>
     <string name="btn_copy">Kopyala</string>
     <string name="btn_copied">Kopyalandı</string>
     <string name="btn_copy_all">Tüm İlanı Tek Seferde Kopyala</string>
@@ -33,6 +33,7 @@
     <string name="error_photo_read">Seçilen fotoğraf okunamadı. Lütfen başka bir fotoğraf deneyin.</string>
     <string name="error_generic">İlan oluşturulurken bir sorun oluştu. Lütfen tekrar deneyin.</string>
     <string name="error_timeout">Yapay zeka yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin.</string>
+    <string name="error_firebase_missing">Firebase yapılandırması (google-services.json) bu APK derlemesinde eksik. GitHub Actions üzerinde GOOGLE_SERVICES_JSON secret tanımlayıp yeniden derleyin.</string>
 
     <string name="cd_product_photo">Seçilen ürün fotoğrafı</string>
     <string name="cd_sample_photo">Örnek kablosuz kulaklık ürün fotoğrafı</string>

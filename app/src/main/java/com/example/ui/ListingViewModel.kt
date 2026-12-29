@@ -6,11 +6,13 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.R
 import com.example.data.FirebaseListingAiRepository
 import com.example.data.ListingAiRepository
 import com.example.model.ListingResult
 import com.example.model.ListingUiState
 import com.example.model.ProductCondition
+import com.google.firebase.FirebaseApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -45,6 +47,15 @@ class ListingViewModel(
     fun analyzePhoto(context: Context, imageUri: Uri) {
         val appContext = context.applicationContext
         lastAnalyzedUri = imageUri
+
+        if (FirebaseApp.getApps(appContext).isEmpty() && FirebaseApp.initializeApp(appContext) == null) {
+            _uiState.value = ListingUiState.Error(
+                imageUri = imageUri,
+                message = appContext.getString(R.string.error_firebase_missing)
+            )
+            return
+        }
+
         _uiState.value = ListingUiState.Loading(imageUri)
 
         viewModelScope.launch {
@@ -55,16 +66,21 @@ class ListingViewModel(
                 Log.e(TAG, "Analysis timed out", e)
                 _uiState.value = ListingUiState.Error(
                     imageUri = imageUri,
-                    message = "Yapay zeka yanıtı zaman aşımına uğradı. Lütfen tekrar deneyin."
+                    message = appContext.getString(R.string.error_timeout)
                 )
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e(TAG, "Photo analysis failed", e)
+                val rawMessage = e.localizedMessage.orEmpty()
+                val friendlyMessage = if ("Default FirebaseApp is not initialized" in rawMessage) {
+                    appContext.getString(R.string.error_firebase_missing)
+                } else {
+                    rawMessage.ifBlank { appContext.getString(R.string.error_generic) }
+                }
                 _uiState.value = ListingUiState.Error(
                     imageUri = imageUri,
-                    message = e.localizedMessage?.takeIf { it.isNotBlank() }
-                        ?: "İlan oluşturulurken bir sorun oluştu. Lütfen tekrar deneyin."
+                    message = friendlyMessage
                 )
             }
         }
