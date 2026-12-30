@@ -752,6 +752,12 @@ private fun ErrorAnalysisCard(
                         }
                     }
                 }
+            } else if (isAppCheckError) {
+                Text(
+                    text = stringResource(R.string.error_app_check_release_hint),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                )
             }
 
             Row(

@@ -20,14 +20,17 @@ import com.google.firebase.ai.type.ThinkingLevel
 import com.google.firebase.ai.type.content
 import com.google.firebase.ai.type.generationConfig
 import com.google.firebase.ai.type.thinkingConfig
+import com.google.firebase.appcheck.FirebaseAppCheck
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.json.JSONObject
+import kotlin.coroutines.resume
 import kotlin.math.max
 import kotlin.math.roundToInt
 
@@ -132,15 +135,17 @@ class FirebaseListingAiRepository : ListingAiRepository {
             )
         }
 
-        val jsonString = runWithFallback { model ->
-            val buffer = StringBuilder()
-            model.generateContentStream(prompt).collect { chunk ->
-                val delta = chunk.text
-                if (!delta.isNullOrEmpty()) {
-                    buffer.append(delta)
+        val jsonString = runWithAppCheckRefresh {
+            runWithFallback { model ->
+                val buffer = StringBuilder()
+                model.generateContentStream(prompt).collect { chunk ->
+                    val delta = chunk.text
+                    if (!delta.isNullOrEmpty()) {
+                        buffer.append(delta)
+                    }
                 }
+                buffer.toString()
             }
-            buffer.toString()
         }
 
         if (jsonString.isBlank()) {
@@ -171,6 +176,55 @@ class FirebaseListingAiRepository : ListingAiRepository {
             priceMaxTl = priceMax,
             priceNote = priceNote,
         )
+    }
+
+    private fun isAppCheckFailure(e: Exception): Boolean {
+        val message = e.message.orEmpty().lowercase()
+        return "app check" in message || "appcheck" in message
+    }
+
+    private suspend fun forceRefreshAppCheckToken(): Boolean =
+        suspendCancellableCoroutine { continuation ->
+            try {
+                FirebaseAppCheck.getInstance()
+                    .getAppCheckToken(true)
+                    .addOnSuccessListener { token ->
+                        if (continuation.isActive) {
+                            continuation.resume(token.token.isNotBlank())
+                        }
+                    }
+                    .addOnFailureListener { e ->
+                        Log.w(TAG, "Failed to force-refresh App Check token", e)
+                        if (continuation.isActive) {
+                            continuation.resume(false)
+                        }
+                    }
+            } catch (e: Exception) {
+                Log.w(TAG, "Error requesting App Check token refresh", e)
+                if (continuation.isActive) {
+                    continuation.resume(false)
+                }
+            }
+        }
+
+    private suspend fun <T> runWithAppCheckRefresh(
+        block: suspend () -> T
+    ): T {
+        return try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!isAppCheckFailure(e)) {
+                throw e
+            }
+            Log.w(TAG, "App Check failure encountered; force-refreshing token and retrying once", e)
+            val refreshed = forceRefreshAppCheckToken()
+            if (!refreshed) {
+                throw e
+            }
+            block()
+        }
     }
 
     private fun isTransientAiFailure(e: Exception): Boolean {
